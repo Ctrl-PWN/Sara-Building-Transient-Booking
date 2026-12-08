@@ -7,10 +7,10 @@ import {
 	PercentIcon,
 } from "@phosphor-icons/react";
 
-import { paymentMethodValues } from "@/db/schema/enums";
+import { cashPaymentMethodValues } from "@/db/schema/enums";
 
 // biome-ignore lint/suspicious/useIterableCallbackReturn: all enum branches covered, no default needed
-export const paymentMethodOptions = paymentMethodValues.map((method) => {
+export const paymentMethodOptions = cashPaymentMethodValues.map((method) => {
 	switch (method) {
 		case "CASH":
 			return {

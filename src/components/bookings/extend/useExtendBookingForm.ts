@@ -1,5 +1,8 @@
 import { z } from "zod";
-import type { PaymentMethod } from "@/db/schema/enums";
+import {
+	type CashPaymentMethod,
+	cashPaymentMethodValues,
+} from "@/db/schema/enums";
 import {
 	dynamicSchemaValidators,
 	formOptions,
@@ -10,7 +13,7 @@ import { paymentReferenceRefine } from "@/lib/ledger/schemas";
 export const fullExtendSchema = z
 	.object({
 		newCheckOutDate: z.string().min(1, "Checkout date is required"),
-		paymentMethod: z.enum(["CASH", "GCASH", "BANK_TRANSFER"]),
+		paymentMethod: z.enum(cashPaymentMethodValues),
 		referenceNumber: z.string(),
 	})
 	.superRefine(paymentReferenceRefine);
@@ -18,14 +21,14 @@ export const fullExtendSchema = z
 const extendFormOptions = formOptions({
 	defaultValues: {
 		newCheckOutDate: "",
-		paymentMethod: "CASH" as PaymentMethod,
+		paymentMethod: "CASH" as CashPaymentMethod,
 		referenceNumber: "",
 	},
 });
 
 export type ExtendBookingFormValues = {
 	newCheckOutDate: string;
-	paymentMethod: "CASH" | "GCASH" | "BANK_TRANSFER";
+	paymentMethod: CashPaymentMethod;
 	referenceNumber: string;
 };
 

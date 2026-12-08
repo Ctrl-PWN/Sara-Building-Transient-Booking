@@ -28,7 +28,6 @@ type AddExpenseDialogProps = {
 const UTILITY_TYPE_OPTIONS = [
 	{ value: "ELECTRICITY", label: "Electricity" },
 	{ value: "WATER", label: "Water" },
-	{ value: "INTERNET", label: "Internet" },
 	{ value: "OTHER", label: "Other" },
 ];
 
