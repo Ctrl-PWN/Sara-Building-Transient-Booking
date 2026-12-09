@@ -1,5 +1,5 @@
 import type { ExtractTablesWithRelations } from "drizzle-orm";
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import type { NodePgQueryResultHKT } from "drizzle-orm/node-postgres";
 import type { PgTransaction } from "drizzle-orm/pg-core";
 import type { db } from "@/db";
@@ -28,6 +28,13 @@ export function normalizeReferenceNumber(
 ): string | null {
 	if (paymentMethod === "CASH") return null;
 	return referenceNumber?.trim() || null;
+}
+
+// Columns to set on a ledger line when it is marked paid: when the payment was
+// received and which user recorded it. Spread into every insert or update that
+// sets isPaid to true.
+export function paidStamp(userId: string) {
+	return { paidAt: sql`now()`, recordedBy: userId };
 }
 
 export async function computeRemainingBalance(

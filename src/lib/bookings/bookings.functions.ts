@@ -28,6 +28,7 @@ import {
 	computeRemainingBalance,
 	type DbClient,
 	normalizeReferenceNumber,
+	paidStamp,
 	RESERVATION_ADVANCE_DESCRIPTION,
 	RESERVATION_BALANCE_DESCRIPTION,
 	syncBookingPaymentStatus,
@@ -311,7 +312,7 @@ export const getBookingByRef = createServerFn({ method: "GET" })
 export const createBooking = createServerFn({ method: "POST" })
 	.middleware([sessionMiddleware()])
 	.validator(createBookingServerSchema)
-	.handler(async ({ data }) => {
+	.handler(async ({ data, context }) => {
 		const roomRows = await db
 			.select({
 				capacity: rooms.capacity,
@@ -436,6 +437,7 @@ export const createBooking = createServerFn({ method: "POST" })
 					referenceNumber: line.isPaid
 						? line.referenceNumber?.trim() || null
 						: null,
+					...(line.isPaid ? paidStamp(context.session.user.id) : {}),
 				})),
 			);
 
@@ -516,7 +518,7 @@ export const updateBookingStatus = createServerFn({ method: "POST" })
 export const checkInBooking = createServerFn({ method: "POST" })
 	.middleware([sessionMiddleware()])
 	.validator(checkInBookingSchema)
-	.handler(async ({ data }) => {
+	.handler(async ({ data, context }) => {
 		const rows = await db
 			.select({
 				id: bookings.id,
@@ -592,6 +594,7 @@ export const checkInBooking = createServerFn({ method: "POST" })
 					isPaid: true,
 					paymentMethod: data.paymentMethod,
 					referenceNumber,
+					...paidStamp(context.session.user.id),
 				})
 				.where(
 					and(
@@ -623,7 +626,7 @@ export const checkInBooking = createServerFn({ method: "POST" })
 export const checkOutBooking = createServerFn({ method: "POST" })
 	.middleware([sessionMiddleware()])
 	.validator(checkOutBookingSchema)
-	.handler(async ({ data }) => {
+	.handler(async ({ data, context }) => {
 		const rows = await db
 			.select({
 				id: bookings.id,
@@ -688,6 +691,7 @@ export const checkOutBooking = createServerFn({ method: "POST" })
 						data.paymentMethod,
 						data.referenceNumber,
 					),
+					...paidStamp(context.session.user.id),
 				});
 
 				await syncBookingPaymentStatus(booking.id, tx);
@@ -837,7 +841,7 @@ export const transferBooking = createServerFn({ method: "POST" })
 export const extendBooking = createServerFn({ method: "POST" })
 	.middleware([sessionMiddleware()])
 	.validator(extendBookingSchema)
-	.handler(async ({ data }) => {
+	.handler(async ({ data, context }) => {
 		const initialRows = await db
 			.select({
 				id: bookings.id,
@@ -959,6 +963,7 @@ export const extendBooking = createServerFn({ method: "POST" })
 						isPaid: true,
 						paymentMethod: data.paymentMethod,
 						referenceNumber,
+						...paidStamp(context.session.user.id),
 					})
 					.where(
 						inArray(
@@ -997,6 +1002,7 @@ export const extendBooking = createServerFn({ method: "POST" })
 				paymentMethod: data.paymentMethod,
 				referenceNumber,
 				billingPeriodIndex: advancePeriodIndex,
+				...paidStamp(context.session.user.id),
 			});
 
 			await syncBookingPaymentStatus(booking.id, tx);

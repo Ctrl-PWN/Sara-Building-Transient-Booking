@@ -14,6 +14,7 @@ import {
 	getLedgerTransactionWithBooking,
 	isProtectedLedgerTransaction,
 	normalizeReferenceNumber,
+	paidStamp,
 	syncBookingPaymentStatus,
 } from "./ledger.helpers";
 import {
@@ -39,7 +40,7 @@ async function lockBookingLedger(tx: DbClient, bookingId: number) {
 export const createExpense = createServerFn({ method: "POST" })
 	.middleware([sessionMiddleware()])
 	.validator(createExpenseSchema)
-	.handler(async ({ data }) => {
+	.handler(async ({ data, context }) => {
 		const isPaid = data.isPaid ?? false;
 		const referenceNumber = isPaid
 			? normalizeReferenceNumber(
@@ -68,6 +69,7 @@ export const createExpense = createServerFn({ method: "POST" })
 					paymentMethod: isPaid ? data.paymentMethod : null,
 					referenceNumber,
 					utilityType: data.utilityType ?? null,
+					...(isPaid ? paidStamp(context.session.user.id) : {}),
 				})
 				.returning();
 
@@ -81,7 +83,7 @@ export const createExpense = createServerFn({ method: "POST" })
 export const generateUtilityPayments = createServerFn({ method: "POST" })
 	.middleware([sessionMiddleware()])
 	.validator(generateUtilityPaymentsSchema)
-	.handler(async ({ data }) => {
+	.handler(async ({ data, context }) => {
 		const booking = await getBookingForLedger(data.bookingId, db);
 		if (booking.status !== "CHECKED_IN") {
 			throw new Error(
@@ -171,6 +173,7 @@ export const generateUtilityPayments = createServerFn({ method: "POST" })
 						),
 						utilityType: u.utilityType,
 						billingPeriodIndex: period.index,
+						...paidStamp(context.session.user.id),
 					})),
 				)
 				.returning();
@@ -189,7 +192,7 @@ export const generateUtilityPayments = createServerFn({ method: "POST" })
 export const payExpense = createServerFn({ method: "POST" })
 	.middleware([sessionMiddleware()])
 	.validator(payExpenseSchema)
-	.handler(async ({ data }) => {
+	.handler(async ({ data, context }) => {
 		const { transaction, bookingStatus } =
 			await getLedgerTransactionWithBooking(data.id, db);
 
@@ -214,6 +217,7 @@ export const payExpense = createServerFn({ method: "POST" })
 					isPaid: true,
 					paymentMethod: data.paymentMethod,
 					referenceNumber,
+					...paidStamp(context.session.user.id),
 				})
 				.where(eq(ledgerTransactions.id, data.id))
 				.returning();
@@ -228,7 +232,7 @@ export const payExpense = createServerFn({ method: "POST" })
 export const payExpensesBulk = createServerFn({ method: "POST" })
 	.middleware([sessionMiddleware()])
 	.validator(payExpensesBulkSchema)
-	.handler(async ({ data }) => {
+	.handler(async ({ data, context }) => {
 		const booking = await getBookingForLedger(data.bookingId, db);
 		if (booking.status !== "CHECKED_IN") {
 			throw new Error("Payments can only be recorded while checked in");
@@ -261,6 +265,7 @@ export const payExpensesBulk = createServerFn({ method: "POST" })
 					isPaid: true,
 					paymentMethod: data.paymentMethod,
 					referenceNumber,
+					...paidStamp(context.session.user.id),
 				})
 				.where(
 					and(
@@ -278,7 +283,7 @@ export const payExpensesBulk = createServerFn({ method: "POST" })
 export const payExpenses = createServerFn({ method: "POST" })
 	.middleware([sessionMiddleware()])
 	.validator(payExpensesSchema)
-	.handler(async ({ data }) => {
+	.handler(async ({ data, context }) => {
 		const booking = await getBookingForLedger(data.bookingId, db);
 		if (booking.status !== "CHECKED_IN") {
 			throw new Error("Payments can only be recorded while checked in");
@@ -325,6 +330,7 @@ export const payExpenses = createServerFn({ method: "POST" })
 						isPaid: true,
 						paymentMethod: item.paymentMethod,
 						referenceNumber,
+						...paidStamp(context.session.user.id),
 					})
 					.where(eq(ledgerTransactions.id, item.id));
 			}
