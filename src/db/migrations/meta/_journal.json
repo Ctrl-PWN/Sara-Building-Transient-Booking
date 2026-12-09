@@ -43,6 +43,13 @@
 			"when": 1796830640789,
 			"tag": "0005_extend-bookings-ledger",
 			"breakpoints": true
+		},
+		{
+			"idx": 6,
+			"version": "7",
+			"when": 1796830991078,
+			"tag": "0006_backfill-paid-at-seed-rates",
+			"breakpoints": true
 		}
 	]
 }
