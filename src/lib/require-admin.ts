@@ -18,8 +18,8 @@ const requireAdmin = createServerOnlyFn(async () => {
 
 export function authMiddleware() {
 	return createMiddleware().server(async ({ next }) => {
-		await requireAdmin();
-		return next();
+		const session = await requireAdmin();
+		return next({ context: { session } });
 	});
 }
 
@@ -38,7 +38,7 @@ const requireSession = createServerOnlyFn(async (headers: Headers) => {
 export function sessionMiddleware() {
 	return createMiddleware().server(async ({ next }) => {
 		const headers = getRequestHeaders();
-		await requireSession(headers);
-		return next();
+		const session = await requireSession(headers);
+		return next({ context: { session } });
 	});
 }
