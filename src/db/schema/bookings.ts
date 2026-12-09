@@ -1,4 +1,5 @@
 import {
+	boolean,
 	decimal,
 	integer,
 	pgTable,
@@ -63,8 +64,11 @@ export const bookings = pgTable("bookings", {
 		withTimezone: true,
 		mode: "string",
 	}),
+	// Null check-out on a long-term booking means open-ended (no notice yet).
 	checkOut: timestamp("check_out", {
 		withTimezone: true,
 		mode: "string",
 	}),
+	// Monthly, 1 month + advance, billed every period until notice.
+	isLongTerm: boolean("is_long_term").default(false).notNull(),
 });
