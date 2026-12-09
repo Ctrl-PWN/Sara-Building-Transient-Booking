@@ -1,0 +1,1771 @@
+{
+	"id": "f72492b5-e3c3-49e3-b44d-581215146760",
+	"prevId": "10eec82d-3f9f-4e1d-8d4e-211b0e8627bb",
+	"version": "7",
+	"dialect": "postgresql",
+	"tables": {
+		"public.ledger_audit_log": {
+			"name": "ledger_audit_log",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "serial",
+					"primaryKey": true,
+					"notNull": true
+				},
+				"entity_type": {
+					"name": "entity_type",
+					"type": "audit_entity_type",
+					"typeSchema": "public",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"entity_id": {
+					"name": "entity_id",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"action": {
+					"name": "action",
+					"type": "audit_action",
+					"typeSchema": "public",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"before": {
+					"name": "before",
+					"type": "jsonb",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"after": {
+					"name": "after",
+					"type": "jsonb",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"reason": {
+					"name": "reason",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"user_id": {
+					"name": "user_id",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"created_at": {
+					"name": "created_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "now()"
+				}
+			},
+			"indexes": {
+				"ledger_audit_log_entity_idx": {
+					"name": "ledger_audit_log_entity_idx",
+					"columns": [
+						{
+							"expression": "entity_type",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						},
+						{
+							"expression": "entity_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"with": {},
+					"method": "btree",
+					"concurrently": false
+				}
+			},
+			"foreignKeys": {
+				"ledger_audit_log_user_id_user_id_fk": {
+					"name": "ledger_audit_log_user_id_user_id_fk",
+					"tableFrom": "ledger_audit_log",
+					"columnsFrom": ["user_id"],
+					"tableTo": "user",
+					"columnsTo": ["id"],
+					"onUpdate": "no action",
+					"onDelete": "set null"
+				}
+			},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.bookings": {
+			"name": "bookings",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "serial",
+					"primaryKey": true,
+					"notNull": true
+				},
+				"booking_ref": {
+					"name": "booking_ref",
+					"type": "varchar",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"room_id": {
+					"name": "room_id",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"contact_number": {
+					"name": "contact_number",
+					"type": "varchar",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"occupants_count": {
+					"name": "occupants_count",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"status": {
+					"name": "status",
+					"type": "booking_status",
+					"typeSchema": "public",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "'RESERVED'"
+				},
+				"payment_status": {
+					"name": "payment_status",
+					"type": "booking_payment_status",
+					"typeSchema": "public",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "'CURRENT'"
+				},
+				"booking_type": {
+					"name": "booking_type",
+					"type": "booking_type",
+					"typeSchema": "public",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "'DAILY'"
+				},
+				"transferred_from_booking_ref": {
+					"name": "transferred_from_booking_ref",
+					"type": "varchar",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"deposit_deadline": {
+					"name": "deposit_deadline",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"final_due_date": {
+					"name": "final_due_date",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"deposit_pct_snapshot": {
+					"name": "deposit_pct_snapshot",
+					"type": "numeric(5, 2)",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"cancellation_reason": {
+					"name": "cancellation_reason",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"cancelled_at": {
+					"name": "cancelled_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"created_at": {
+					"name": "created_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "now()"
+				},
+				"deleted_at": {
+					"name": "deleted_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"first_name": {
+					"name": "first_name",
+					"type": "varchar",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"last_name": {
+					"name": "last_name",
+					"type": "varchar",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"address": {
+					"name": "address",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false,
+					"default": "''"
+				},
+				"check_in": {
+					"name": "check_in",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"check_out": {
+					"name": "check_out",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"is_long_term": {
+					"name": "is_long_term",
+					"type": "boolean",
+					"primaryKey": false,
+					"notNull": true,
+					"default": false
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {
+				"bookings_room_id_rooms_id_fk": {
+					"name": "bookings_room_id_rooms_id_fk",
+					"tableFrom": "bookings",
+					"columnsFrom": ["room_id"],
+					"tableTo": "rooms",
+					"columnsTo": ["id"],
+					"onUpdate": "no action",
+					"onDelete": "no action"
+				}
+			},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {
+				"bookings_booking_ref_unique": {
+					"name": "bookings_booking_ref_unique",
+					"columns": ["booking_ref"],
+					"nullsNotDistinct": false
+				}
+			},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.account": {
+			"name": "account",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "text",
+					"primaryKey": true,
+					"notNull": true
+				},
+				"account_id": {
+					"name": "account_id",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"provider_id": {
+					"name": "provider_id",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"user_id": {
+					"name": "user_id",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"access_token": {
+					"name": "access_token",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"refresh_token": {
+					"name": "refresh_token",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"id_token": {
+					"name": "id_token",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"access_token_expires_at": {
+					"name": "access_token_expires_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"refresh_token_expires_at": {
+					"name": "refresh_token_expires_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"scope": {
+					"name": "scope",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"password": {
+					"name": "password",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"created_at": {
+					"name": "created_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "now()"
+				},
+				"updated_at": {
+					"name": "updated_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": true
+				}
+			},
+			"indexes": {
+				"account_userId_idx": {
+					"name": "account_userId_idx",
+					"columns": [
+						{
+							"expression": "user_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"with": {},
+					"method": "btree",
+					"concurrently": false
+				}
+			},
+			"foreignKeys": {
+				"account_user_id_user_id_fk": {
+					"name": "account_user_id_user_id_fk",
+					"tableFrom": "account",
+					"columnsFrom": ["user_id"],
+					"tableTo": "user",
+					"columnsTo": ["id"],
+					"onUpdate": "no action",
+					"onDelete": "cascade"
+				}
+			},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.session": {
+			"name": "session",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "text",
+					"primaryKey": true,
+					"notNull": true
+				},
+				"expires_at": {
+					"name": "expires_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"token": {
+					"name": "token",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"created_at": {
+					"name": "created_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "now()"
+				},
+				"updated_at": {
+					"name": "updated_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"ip_address": {
+					"name": "ip_address",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"user_agent": {
+					"name": "user_agent",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"user_id": {
+					"name": "user_id",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"impersonated_by": {
+					"name": "impersonated_by",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				}
+			},
+			"indexes": {
+				"session_userId_idx": {
+					"name": "session_userId_idx",
+					"columns": [
+						{
+							"expression": "user_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"with": {},
+					"method": "btree",
+					"concurrently": false
+				}
+			},
+			"foreignKeys": {
+				"session_user_id_user_id_fk": {
+					"name": "session_user_id_user_id_fk",
+					"tableFrom": "session",
+					"columnsFrom": ["user_id"],
+					"tableTo": "user",
+					"columnsTo": ["id"],
+					"onUpdate": "no action",
+					"onDelete": "cascade"
+				}
+			},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {
+				"session_token_unique": {
+					"name": "session_token_unique",
+					"columns": ["token"],
+					"nullsNotDistinct": false
+				}
+			},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.user": {
+			"name": "user",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "text",
+					"primaryKey": true,
+					"notNull": true
+				},
+				"name": {
+					"name": "name",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"email": {
+					"name": "email",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"email_verified": {
+					"name": "email_verified",
+					"type": "boolean",
+					"primaryKey": false,
+					"notNull": true,
+					"default": false
+				},
+				"image": {
+					"name": "image",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"created_at": {
+					"name": "created_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "now()"
+				},
+				"phone": {
+					"name": "phone",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"updated_at": {
+					"name": "updated_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "now()"
+				},
+				"role": {
+					"name": "role",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "'staff'"
+				},
+				"banned": {
+					"name": "banned",
+					"type": "boolean",
+					"primaryKey": false,
+					"notNull": false,
+					"default": false
+				},
+				"ban_reason": {
+					"name": "ban_reason",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"ban_expires": {
+					"name": "ban_expires",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"first_name": {
+					"name": "first_name",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"last_name": {
+					"name": "last_name",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"is_active": {
+					"name": "is_active",
+					"type": "boolean",
+					"primaryKey": false,
+					"notNull": false,
+					"default": true
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {
+				"user_email_unique": {
+					"name": "user_email_unique",
+					"columns": ["email"],
+					"nullsNotDistinct": false
+				}
+			},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.verification": {
+			"name": "verification",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "text",
+					"primaryKey": true,
+					"notNull": true
+				},
+				"identifier": {
+					"name": "identifier",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"value": {
+					"name": "value",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"expires_at": {
+					"name": "expires_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"created_at": {
+					"name": "created_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "now()"
+				},
+				"updated_at": {
+					"name": "updated_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "now()"
+				}
+			},
+			"indexes": {
+				"verification_identifier_idx": {
+					"name": "verification_identifier_idx",
+					"columns": [
+						{
+							"expression": "identifier",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"with": {},
+					"method": "btree",
+					"concurrently": false
+				}
+			},
+			"foreignKeys": {},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.lease_rent_changes": {
+			"name": "lease_rent_changes",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "serial",
+					"primaryKey": true,
+					"notNull": true
+				},
+				"lease_id": {
+					"name": "lease_id",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"effective_period_start": {
+					"name": "effective_period_start",
+					"type": "date",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"old_rent": {
+					"name": "old_rent",
+					"type": "numeric(19, 4)",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"new_rent": {
+					"name": "new_rent",
+					"type": "numeric(19, 4)",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"created_by": {
+					"name": "created_by",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"created_at": {
+					"name": "created_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "now()"
+				}
+			},
+			"indexes": {
+				"lease_rent_changes_lease_idx": {
+					"name": "lease_rent_changes_lease_idx",
+					"columns": [
+						{
+							"expression": "lease_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						},
+						{
+							"expression": "effective_period_start",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"with": {},
+					"method": "btree",
+					"concurrently": false
+				}
+			},
+			"foreignKeys": {
+				"lease_rent_changes_lease_id_leases_id_fk": {
+					"name": "lease_rent_changes_lease_id_leases_id_fk",
+					"tableFrom": "lease_rent_changes",
+					"columnsFrom": ["lease_id"],
+					"tableTo": "leases",
+					"columnsTo": ["id"],
+					"onUpdate": "no action",
+					"onDelete": "no action"
+				},
+				"lease_rent_changes_created_by_user_id_fk": {
+					"name": "lease_rent_changes_created_by_user_id_fk",
+					"tableFrom": "lease_rent_changes",
+					"columnsFrom": ["created_by"],
+					"tableTo": "user",
+					"columnsTo": ["id"],
+					"onUpdate": "no action",
+					"onDelete": "set null"
+				}
+			},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {
+				"lease_rent_changes_rent_positive": {
+					"name": "lease_rent_changes_rent_positive",
+					"value": "\"lease_rent_changes\".\"new_rent\" > 0"
+				}
+			},
+			"isRLSEnabled": false
+		},
+		"public.leases": {
+			"name": "leases",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "serial",
+					"primaryKey": true,
+					"notNull": true
+				},
+				"space_id": {
+					"name": "space_id",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"tenant_id": {
+					"name": "tenant_id",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"monthly_rent": {
+					"name": "monthly_rent",
+					"type": "numeric(19, 4)",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"start_date": {
+					"name": "start_date",
+					"type": "date",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"end_date": {
+					"name": "end_date",
+					"type": "date",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"advance_amount": {
+					"name": "advance_amount",
+					"type": "numeric(19, 4)",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"status": {
+					"name": "status",
+					"type": "lease_status",
+					"typeSchema": "public",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "'ACTIVE'"
+				},
+				"ended_at": {
+					"name": "ended_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"created_at": {
+					"name": "created_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "now()"
+				}
+			},
+			"indexes": {
+				"leases_space_active_unique": {
+					"name": "leases_space_active_unique",
+					"columns": [
+						{
+							"expression": "space_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": true,
+					"with": {},
+					"method": "btree",
+					"where": "\"leases\".\"status\" = 'ACTIVE'",
+					"concurrently": false
+				},
+				"leases_tenant_idx": {
+					"name": "leases_tenant_idx",
+					"columns": [
+						{
+							"expression": "tenant_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"with": {},
+					"method": "btree",
+					"concurrently": false
+				}
+			},
+			"foreignKeys": {
+				"leases_space_id_spaces_id_fk": {
+					"name": "leases_space_id_spaces_id_fk",
+					"tableFrom": "leases",
+					"columnsFrom": ["space_id"],
+					"tableTo": "spaces",
+					"columnsTo": ["id"],
+					"onUpdate": "no action",
+					"onDelete": "no action"
+				},
+				"leases_tenant_id_tenants_id_fk": {
+					"name": "leases_tenant_id_tenants_id_fk",
+					"tableFrom": "leases",
+					"columnsFrom": ["tenant_id"],
+					"tableTo": "tenants",
+					"columnsTo": ["id"],
+					"onUpdate": "no action",
+					"onDelete": "no action"
+				}
+			},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {
+				"leases_end_after_start": {
+					"name": "leases_end_after_start",
+					"value": "\"leases\".\"end_date\" IS NULL OR \"leases\".\"end_date\" >= \"leases\".\"start_date\""
+				},
+				"leases_rent_positive": {
+					"name": "leases_rent_positive",
+					"value": "\"leases\".\"monthly_rent\" > 0"
+				},
+				"leases_advance_non_negative": {
+					"name": "leases_advance_non_negative",
+					"value": "\"leases\".\"advance_amount\" IS NULL OR \"leases\".\"advance_amount\" >= 0"
+				}
+			},
+			"isRLSEnabled": false
+		},
+		"public.ledger_transactions": {
+			"name": "ledger_transactions",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "serial",
+					"primaryKey": true,
+					"notNull": true
+				},
+				"booking_id": {
+					"name": "booking_id",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"lease_id": {
+					"name": "lease_id",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"category": {
+					"name": "category",
+					"type": "ledger_transaction_category",
+					"typeSchema": "public",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"amount": {
+					"name": "amount",
+					"type": "numeric(19, 4)",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"is_paid": {
+					"name": "is_paid",
+					"type": "boolean",
+					"primaryKey": false,
+					"notNull": true,
+					"default": false
+				},
+				"description": {
+					"name": "description",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"payment_method": {
+					"name": "payment_method",
+					"type": "payment_method",
+					"typeSchema": "public",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"reference_number": {
+					"name": "reference_number",
+					"type": "varchar",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"utility_type": {
+					"name": "utility_type",
+					"type": "utility_type",
+					"typeSchema": "public",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"billing_period_index": {
+					"name": "billing_period_index",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"period_start": {
+					"name": "period_start",
+					"type": "date",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"due_date": {
+					"name": "due_date",
+					"type": "date",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"paid_at": {
+					"name": "paid_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"recorded_by": {
+					"name": "recorded_by",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"updated_at": {
+					"name": "updated_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"updated_by": {
+					"name": "updated_by",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"meter_previous": {
+					"name": "meter_previous",
+					"type": "numeric(12, 3)",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"meter_current": {
+					"name": "meter_current",
+					"type": "numeric(12, 3)",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"rate_snapshot": {
+					"name": "rate_snapshot",
+					"type": "numeric(19, 4)",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"created_at": {
+					"name": "created_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "now()"
+				}
+			},
+			"indexes": {
+				"ledger_transactions_booking_rent_period_unique": {
+					"name": "ledger_transactions_booking_rent_period_unique",
+					"columns": [
+						{
+							"expression": "booking_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						},
+						{
+							"expression": "period_start",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": true,
+					"with": {},
+					"method": "btree",
+					"where": "\"ledger_transactions\".\"category\" = 'RENT'",
+					"concurrently": false
+				},
+				"ledger_transactions_lease_rent_period_unique": {
+					"name": "ledger_transactions_lease_rent_period_unique",
+					"columns": [
+						{
+							"expression": "lease_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						},
+						{
+							"expression": "period_start",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": true,
+					"with": {},
+					"method": "btree",
+					"where": "\"ledger_transactions\".\"category\" = 'RENT'",
+					"concurrently": false
+				},
+				"ledger_transactions_lease_idx": {
+					"name": "ledger_transactions_lease_idx",
+					"columns": [
+						{
+							"expression": "lease_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"with": {},
+					"method": "btree",
+					"concurrently": false
+				}
+			},
+			"foreignKeys": {
+				"ledger_transactions_booking_id_bookings_id_fk": {
+					"name": "ledger_transactions_booking_id_bookings_id_fk",
+					"tableFrom": "ledger_transactions",
+					"columnsFrom": ["booking_id"],
+					"tableTo": "bookings",
+					"columnsTo": ["id"],
+					"onUpdate": "no action",
+					"onDelete": "no action"
+				},
+				"ledger_transactions_lease_id_leases_id_fk": {
+					"name": "ledger_transactions_lease_id_leases_id_fk",
+					"tableFrom": "ledger_transactions",
+					"columnsFrom": ["lease_id"],
+					"tableTo": "leases",
+					"columnsTo": ["id"],
+					"onUpdate": "no action",
+					"onDelete": "no action"
+				},
+				"ledger_transactions_recorded_by_user_id_fk": {
+					"name": "ledger_transactions_recorded_by_user_id_fk",
+					"tableFrom": "ledger_transactions",
+					"columnsFrom": ["recorded_by"],
+					"tableTo": "user",
+					"columnsTo": ["id"],
+					"onUpdate": "no action",
+					"onDelete": "set null"
+				},
+				"ledger_transactions_updated_by_user_id_fk": {
+					"name": "ledger_transactions_updated_by_user_id_fk",
+					"tableFrom": "ledger_transactions",
+					"columnsFrom": ["updated_by"],
+					"tableTo": "user",
+					"columnsTo": ["id"],
+					"onUpdate": "no action",
+					"onDelete": "set null"
+				}
+			},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {
+				"ledger_transactions_one_account": {
+					"name": "ledger_transactions_one_account",
+					"value": "(\"ledger_transactions\".\"booking_id\" IS NULL) <> (\"ledger_transactions\".\"lease_id\" IS NULL)"
+				},
+				"ledger_transactions_meter_order": {
+					"name": "ledger_transactions_meter_order",
+					"value": "\"ledger_transactions\".\"meter_previous\" IS NULL OR \"ledger_transactions\".\"meter_current\" IS NULL OR \"ledger_transactions\".\"meter_current\" >= \"ledger_transactions\".\"meter_previous\""
+				}
+			},
+			"isRLSEnabled": false
+		},
+		"public.payments": {
+			"name": "payments",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "serial",
+					"primaryKey": true,
+					"notNull": true
+				},
+				"booking_id": {
+					"name": "booking_id",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"lease_id": {
+					"name": "lease_id",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"period_start": {
+					"name": "period_start",
+					"type": "date",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"charge_group": {
+					"name": "charge_group",
+					"type": "charge_group",
+					"typeSchema": "public",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"amount": {
+					"name": "amount",
+					"type": "numeric(19, 4)",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"payment_method": {
+					"name": "payment_method",
+					"type": "payment_method",
+					"typeSchema": "public",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"reference_number": {
+					"name": "reference_number",
+					"type": "varchar",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"paid_at": {
+					"name": "paid_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "now()"
+				},
+				"recorded_by": {
+					"name": "recorded_by",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"updated_at": {
+					"name": "updated_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"updated_by": {
+					"name": "updated_by",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"deleted_at": {
+					"name": "deleted_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": false
+				}
+			},
+			"indexes": {
+				"payments_lease_period_idx": {
+					"name": "payments_lease_period_idx",
+					"columns": [
+						{
+							"expression": "lease_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						},
+						{
+							"expression": "period_start",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"with": {},
+					"method": "btree",
+					"concurrently": false
+				},
+				"payments_booking_period_idx": {
+					"name": "payments_booking_period_idx",
+					"columns": [
+						{
+							"expression": "booking_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						},
+						{
+							"expression": "period_start",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"with": {},
+					"method": "btree",
+					"concurrently": false
+				}
+			},
+			"foreignKeys": {
+				"payments_booking_id_bookings_id_fk": {
+					"name": "payments_booking_id_bookings_id_fk",
+					"tableFrom": "payments",
+					"columnsFrom": ["booking_id"],
+					"tableTo": "bookings",
+					"columnsTo": ["id"],
+					"onUpdate": "no action",
+					"onDelete": "no action"
+				},
+				"payments_lease_id_leases_id_fk": {
+					"name": "payments_lease_id_leases_id_fk",
+					"tableFrom": "payments",
+					"columnsFrom": ["lease_id"],
+					"tableTo": "leases",
+					"columnsTo": ["id"],
+					"onUpdate": "no action",
+					"onDelete": "no action"
+				},
+				"payments_recorded_by_user_id_fk": {
+					"name": "payments_recorded_by_user_id_fk",
+					"tableFrom": "payments",
+					"columnsFrom": ["recorded_by"],
+					"tableTo": "user",
+					"columnsTo": ["id"],
+					"onUpdate": "no action",
+					"onDelete": "set null"
+				},
+				"payments_updated_by_user_id_fk": {
+					"name": "payments_updated_by_user_id_fk",
+					"tableFrom": "payments",
+					"columnsFrom": ["updated_by"],
+					"tableTo": "user",
+					"columnsTo": ["id"],
+					"onUpdate": "no action",
+					"onDelete": "set null"
+				}
+			},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {
+				"payments_one_account": {
+					"name": "payments_one_account",
+					"value": "(\"payments\".\"booking_id\" IS NULL) <> (\"payments\".\"lease_id\" IS NULL)"
+				},
+				"payments_amount_positive": {
+					"name": "payments_amount_positive",
+					"value": "\"payments\".\"amount\" > 0"
+				}
+			},
+			"isRLSEnabled": false
+		},
+		"public.rooms": {
+			"name": "rooms",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "serial",
+					"primaryKey": true,
+					"notNull": true
+				},
+				"room_number": {
+					"name": "room_number",
+					"type": "varchar",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"type": {
+					"name": "type",
+					"type": "varchar",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"capacity": {
+					"name": "capacity",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"base_price": {
+					"name": "base_price",
+					"type": "numeric(19, 4)",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"monthly_price": {
+					"name": "monthly_price",
+					"type": "numeric(19, 4)",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"status": {
+					"name": "status",
+					"type": "room_status",
+					"typeSchema": "public",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "'AVAILABLE'"
+				},
+				"deleted_at": {
+					"name": "deleted_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"created_at": {
+					"name": "created_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "now()"
+				}
+			},
+			"indexes": {
+				"rooms_room_number_active_unique": {
+					"name": "rooms_room_number_active_unique",
+					"columns": [
+						{
+							"expression": "room_number",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": true,
+					"with": {},
+					"method": "btree",
+					"where": "\"rooms\".\"deleted_at\" is null",
+					"concurrently": false
+				}
+			},
+			"foreignKeys": {},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.spaces": {
+			"name": "spaces",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "serial",
+					"primaryKey": true,
+					"notNull": true
+				},
+				"label": {
+					"name": "label",
+					"type": "varchar",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"location": {
+					"name": "location",
+					"type": "varchar",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"size_sqm": {
+					"name": "size_sqm",
+					"type": "numeric(10, 2)",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"default_monthly_rent": {
+					"name": "default_monthly_rent",
+					"type": "numeric(19, 4)",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"status": {
+					"name": "status",
+					"type": "space_status",
+					"typeSchema": "public",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "'VACANT'"
+				},
+				"deleted_at": {
+					"name": "deleted_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"created_at": {
+					"name": "created_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "now()"
+				}
+			},
+			"indexes": {
+				"spaces_label_active_unique": {
+					"name": "spaces_label_active_unique",
+					"columns": [
+						{
+							"expression": "label",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": true,
+					"with": {},
+					"method": "btree",
+					"where": "\"spaces\".\"deleted_at\" is null",
+					"concurrently": false
+				}
+			},
+			"foreignKeys": {},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.tenants": {
+			"name": "tenants",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "serial",
+					"primaryKey": true,
+					"notNull": true
+				},
+				"business_name": {
+					"name": "business_name",
+					"type": "varchar",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"contact_person": {
+					"name": "contact_person",
+					"type": "varchar",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"contact_number": {
+					"name": "contact_number",
+					"type": "varchar",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"address": {
+					"name": "address",
+					"type": "varchar",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"deleted_at": {
+					"name": "deleted_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"created_at": {
+					"name": "created_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "now()"
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.utility_rates": {
+			"name": "utility_rates",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "serial",
+					"primaryKey": true,
+					"notNull": true
+				},
+				"utility_type": {
+					"name": "utility_type",
+					"type": "utility_type",
+					"typeSchema": "public",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"rate_per_unit": {
+					"name": "rate_per_unit",
+					"type": "numeric(19, 4)",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"unit_label": {
+					"name": "unit_label",
+					"type": "varchar",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"effective_from": {
+					"name": "effective_from",
+					"type": "date",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"created_by": {
+					"name": "created_by",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"created_at": {
+					"name": "created_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "now()"
+				}
+			},
+			"indexes": {
+				"utility_rates_type_effective_idx": {
+					"name": "utility_rates_type_effective_idx",
+					"columns": [
+						{
+							"expression": "utility_type",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						},
+						{
+							"expression": "effective_from",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"with": {},
+					"method": "btree",
+					"concurrently": false
+				}
+			},
+			"foreignKeys": {
+				"utility_rates_created_by_user_id_fk": {
+					"name": "utility_rates_created_by_user_id_fk",
+					"tableFrom": "utility_rates",
+					"columnsFrom": ["created_by"],
+					"tableTo": "user",
+					"columnsTo": ["id"],
+					"onUpdate": "no action",
+					"onDelete": "set null"
+				}
+			},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {
+				"utility_rates_metered_type": {
+					"name": "utility_rates_metered_type",
+					"value": "\"utility_rates\".\"utility_type\" IN ('ELECTRICITY', 'WATER')"
+				},
+				"utility_rates_rate_positive": {
+					"name": "utility_rates_rate_positive",
+					"value": "\"utility_rates\".\"rate_per_unit\" > 0"
+				}
+			},
+			"isRLSEnabled": false
+		}
+	},
+	"enums": {
+		"public.audit_action": {
+			"name": "audit_action",
+			"schema": "public",
+			"values": ["EDIT", "DELETE"]
+		},
+		"public.audit_entity_type": {
+			"name": "audit_entity_type",
+			"schema": "public",
+			"values": ["CHARGE", "PAYMENT"]
+		},
+		"public.booking_payment_status": {
+			"name": "booking_payment_status",
+			"schema": "public",
+			"values": ["CURRENT", "OVERDUE", "PAID_IN_FULL"]
+		},
+		"public.booking_status": {
+			"name": "booking_status",
+			"schema": "public",
+			"values": [
+				"RESERVED",
+				"CHECKED_IN",
+				"CHECKED_OUT",
+				"CANCELLED",
+				"EVICTED",
+				"TRANSFERRED"
+			]
+		},
+		"public.booking_type": {
+			"name": "booking_type",
+			"schema": "public",
+			"values": ["DAILY", "MONTHLY"]
+		},
+		"public.charge_group": {
+			"name": "charge_group",
+			"schema": "public",
+			"values": ["RENT", "UTILITIES", "FEES", "ADVANCE"]
+		},
+		"public.lease_status": {
+			"name": "lease_status",
+			"schema": "public",
+			"values": ["ACTIVE", "ENDED"]
+		},
+		"public.ledger_transaction_category": {
+			"name": "ledger_transaction_category",
+			"schema": "public",
+			"values": [
+				"ROOM_CHARGE",
+				"DEPOSIT",
+				"PAYMENT",
+				"REFUND",
+				"ADVANCE",
+				"LATE_FEE",
+				"UTILITY",
+				"RENT",
+				"RENT_ADJUSTMENT"
+			]
+		},
+		"public.payment_method": {
+			"name": "payment_method",
+			"schema": "public",
+			"values": ["CASH", "GCASH", "BANK_TRANSFER", "ADVANCE"]
+		},
+		"public.room_status": {
+			"name": "room_status",
+			"schema": "public",
+			"values": ["AVAILABLE", "MAINTENANCE", "OUT_OF_ORDER", "OCCUPIED"]
+		},
+		"public.space_status": {
+			"name": "space_status",
+			"schema": "public",
+			"values": ["VACANT", "OCCUPIED", "MAINTENANCE"]
+		},
+		"public.user_role": {
+			"name": "user_role",
+			"schema": "public",
+			"values": ["admin", "staff"]
+		},
+		"public.utility_type": {
+			"name": "utility_type",
+			"schema": "public",
+			"values": ["ELECTRICITY", "WATER", "OTHER"]
+		}
+	},
+	"schemas": {},
+	"views": {},
+	"sequences": {},
+	"roles": {},
+	"policies": {},
+	"_meta": {
+		"columns": {},
+		"schemas": {},
+		"tables": {}
+	}
+}

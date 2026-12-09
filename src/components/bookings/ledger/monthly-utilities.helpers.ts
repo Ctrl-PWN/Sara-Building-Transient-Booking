@@ -7,19 +7,17 @@ import type {
 	UtilityItemValue,
 } from "./useMonthlyUtilitiesForm";
 
-export const MAIN_UTILITY_TYPES = ["ELECTRICITY", "WATER", "INTERNET"] as const;
+export const MAIN_UTILITY_TYPES = ["ELECTRICITY", "WATER"] as const;
 
 export const UTILITY_TYPE_LABELS: Record<string, string> = {
 	ELECTRICITY: "Electricity",
 	WATER: "Water",
-	INTERNET: "Internet",
 	OTHER: "Other",
 };
 
 export const DEFAULT_UTILITY_DESCRIPTIONS: Record<string, string> = {
 	ELECTRICITY: "Electricity bill",
 	WATER: "Water bill",
-	INTERNET: "Internet bill",
 };
 
 export function getExistingMainTypesInPeriod(
@@ -52,8 +50,7 @@ export function getUtilityTransactionsInPeriod(
 const UTILITY_INVOICE_ORDER: Record<string, number> = {
 	ELECTRICITY: 0,
 	WATER: 1,
-	INTERNET: 2,
-	OTHER: 3,
+	OTHER: 2,
 };
 
 export function utilitiesToInvoiceLines(
@@ -63,8 +60,8 @@ export function utilitiesToInvoiceLines(
 	const txs = getUtilityTransactionsInPeriod(transactions, period);
 	return [...txs]
 		.sort((a, b) => {
-			const orderA = UTILITY_INVOICE_ORDER[a.utilityType ?? "OTHER"] ?? 3;
-			const orderB = UTILITY_INVOICE_ORDER[b.utilityType ?? "OTHER"] ?? 3;
+			const orderA = UTILITY_INVOICE_ORDER[a.utilityType ?? "OTHER"] ?? 2;
+			const orderB = UTILITY_INVOICE_ORDER[b.utilityType ?? "OTHER"] ?? 2;
 			if (orderA !== orderB) return orderA - orderB;
 			return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
 		})

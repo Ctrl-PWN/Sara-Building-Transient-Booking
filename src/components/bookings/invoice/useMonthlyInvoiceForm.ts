@@ -1,4 +1,5 @@
 import type { z } from "zod";
+import type { UtilityType } from "@/db/schema/enums";
 import {
 	dynamicSchemaValidators,
 	useAppForm,
@@ -10,7 +11,7 @@ export type MonthlyInvoiceFormValues = z.infer<typeof monthlyInvoiceFormSchema>;
 type MonthlyInvoiceDefaultValues = {
 	periodIndex: number;
 	utilities: Array<{
-		utilityType: "ELECTRICITY" | "WATER" | "INTERNET" | "OTHER";
+		utilityType: UtilityType;
 		amount: number;
 		description: string;
 	}>;

@@ -1,4 +1,4 @@
-import type { PaymentMethod } from "@/db/schema/enums";
+import type { PaymentMethod, UtilityType } from "@/db/schema/enums";
 import {
 	dynamicSchemaValidators,
 	useAppForm,
@@ -9,7 +9,7 @@ import {
 } from "@/lib/ledger/schemas";
 
 export type UtilityItemValue = {
-	utilityType: "ELECTRICITY" | "WATER" | "INTERNET" | "OTHER";
+	utilityType: UtilityType;
 	amount: number;
 	description: string;
 };

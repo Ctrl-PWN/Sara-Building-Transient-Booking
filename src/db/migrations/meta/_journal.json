@@ -22,6 +22,34 @@
 			"when": 1784974237838,
 			"tag": "0002_add-ledger-billing-period-index",
 			"breakpoints": true
+		},
+		{
+			"idx": 3,
+			"version": "7",
+			"when": 1796754077388,
+			"tag": "0003_building-rentals-enums",
+			"breakpoints": true
+		},
+		{
+			"idx": 4,
+			"version": "7",
+			"when": 1796829751969,
+			"tag": "0004_building-rentals-tables",
+			"breakpoints": true
+		},
+		{
+			"idx": 5,
+			"version": "7",
+			"when": 1796830640789,
+			"tag": "0005_extend-bookings-ledger",
+			"breakpoints": true
+		},
+		{
+			"idx": 6,
+			"version": "7",
+			"when": 1796830991078,
+			"tag": "0006_backfill-paid-at-seed-rates",
+			"breakpoints": true
 		}
 	]
 }

@@ -99,11 +99,18 @@ export async function getLedgerTransactionWithBooking(
 		.where(eq(ledgerTransactions.id, transactionId))
 		.limit(1);
 
-	if (!rows[0]) {
+	const row = rows[0];
+	// The inner join only matches booking charges, so bookingId is always set
+	// here; the check narrows the type for callers. Lease charges are not
+	// handled by these booking endpoints.
+	if (!row || row.transaction.bookingId === null) {
 		throw new Error("Transaction not found");
 	}
 
-	return rows[0];
+	return {
+		...row,
+		transaction: { ...row.transaction, bookingId: row.transaction.bookingId },
+	};
 }
 
 export async function countUnpaidTransactions(

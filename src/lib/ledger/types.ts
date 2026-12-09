@@ -9,7 +9,8 @@ export type LedgerTransactionRow = typeof ledgerTransactions.$inferSelect;
 
 export type LedgerTransactionListItem = {
 	id: number;
-	bookingId: number;
+	bookingId: number | null;
+	leaseId: number | null;
 	category: LedgerTransactionCategory;
 	amount: string;
 	isPaid: boolean;

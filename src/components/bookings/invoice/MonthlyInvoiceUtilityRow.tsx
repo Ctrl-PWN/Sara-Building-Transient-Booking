@@ -6,7 +6,6 @@ import type { MonthlyInvoiceForm } from "./useMonthlyInvoiceForm";
 const UTILITY_TYPE_OPTIONS: Array<{ value: string; label: string }> = [
 	{ value: "ELECTRICITY", label: "Electricity" },
 	{ value: "WATER", label: "Water" },
-	{ value: "INTERNET", label: "Internet" },
 	{ value: "OTHER", label: "Other" },
 ];
 

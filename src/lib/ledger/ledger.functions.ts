@@ -140,8 +140,8 @@ export const generateUtilityPayments = createServerFn({ method: "POST" })
 					)
 					.map((row) => row.utilityType)
 					.filter(
-						(type): type is "ELECTRICITY" | "WATER" | "INTERNET" =>
-							type === "ELECTRICITY" || type === "WATER" || type === "INTERNET",
+						(type): type is "ELECTRICITY" | "WATER" =>
+							type === "ELECTRICITY" || type === "WATER",
 					),
 			);
 

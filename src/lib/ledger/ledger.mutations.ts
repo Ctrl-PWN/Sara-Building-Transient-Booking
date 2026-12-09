@@ -20,7 +20,6 @@ import type {
 	payExpensesBulkSchema,
 	payExpensesSchema,
 } from "./schemas";
-import type { LedgerTransactionRow } from "./types";
 
 function invalidateLedger(queryClient: QueryClient, bookingId: number) {
 	return Promise.all([
@@ -43,8 +42,10 @@ export const ledgerMutations = {
 		mutationOptions({
 			mutationFn: (input: z.infer<typeof createExpenseSchema>) =>
 				createExpense({ data: input }),
-			onSuccess: (row: LedgerTransactionRow) => {
-				return invalidateLedger(queryClient, row.bookingId);
+			// The returned row's bookingId is nullable now that charges can
+			// belong to leases; the input always names the booking.
+			onSuccess: (_row, input) => {
+				return invalidateLedger(queryClient, input.bookingId);
 			},
 		}),
 
