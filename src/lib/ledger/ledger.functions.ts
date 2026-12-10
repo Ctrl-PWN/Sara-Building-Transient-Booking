@@ -3,6 +3,7 @@ import { and, eq, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { bookings, ledgerTransactions } from "@/db/schema";
 import type { PaymentMethod } from "@/db/schema/enums";
+import { writeAudit } from "@/lib/audit/audit";
 import {
 	isTransactionWithinPeriod,
 	listMonthlyBillingPeriods,
@@ -384,7 +385,7 @@ export const getLedgerTransactions = createServerFn({ method: "GET" })
 export const deleteLedgerTransaction = createServerFn({ method: "POST" })
 	.middleware([sessionMiddleware()])
 	.validator(deleteLedgerTransactionSchema)
-	.handler(async ({ data }) => {
+	.handler(async ({ data, context }) => {
 		const { transaction, bookingStatus } =
 			await getLedgerTransactionWithBooking(data.id, db);
 
@@ -402,10 +403,32 @@ export const deleteLedgerTransaction = createServerFn({ method: "POST" })
 
 		const deleted = await db.transaction(async (tx) => {
 			await lockBookingLedger(tx, transaction.bookingId);
+			// Re-check isPaid under the lock: the line may have been paid (or
+			// deleted) after the checks above ran.
 			const [row] = await tx
 				.delete(ledgerTransactions)
-				.where(eq(ledgerTransactions.id, data.id))
+				.where(
+					and(
+						eq(ledgerTransactions.id, data.id),
+						eq(ledgerTransactions.isPaid, false),
+					),
+				)
 				.returning();
+
+			if (!row) {
+				throw new Error(
+					"Transaction was paid or removed. Refresh and try again.",
+				);
+			}
+
+			await writeAudit(tx, {
+				entityType: "CHARGE",
+				entityId: row.id,
+				action: "DELETE",
+				before: row,
+				after: null,
+				userId: context.session.user.id,
+			});
 
 			await syncBookingPaymentStatus(transaction.bookingId, tx);
 			return row;
